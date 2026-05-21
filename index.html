@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>成就记录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #fff; color: #000;
+            max-width: 500px; margin: 0 auto;
+        }
+
+        /* ===== 顶部 ===== */
+        .top {
+            background: #000; color: #fff;
+            padding: 12px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .top-title { font-size: 16px; font-weight: 600; letter-spacing: 2px; }
+        .top-stats { display: flex; gap: 15px; }
+        .top-stats span { font-size: 13px; }
+        .top-stats b { font-size: 18px; }
+
+        /* ===== 记录区：一打开就看到 ===== */
+        .record {
+            padding: 20px 15px;
+            border-bottom: 2px solid #000;
+        }
+
+        /* 成就输入 */
+        .row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .row input {
+            flex: 1; padding: 14px 12px;
+            border: 2px solid #000; font-size: 17px;
+            font-family: inherit; background: #fff; color: #000;
+        }
+        .row input::placeholder { color: #bbb; }
+        .row input:focus { outline: none; }
+        .btn {
+            padding: 14px 16px; background: #000; color: #fff;
+            border: none; font-size: 16px; font-family: inherit;
+            font-weight: 600; cursor: pointer; white-space: nowrap;
+        }
+        .btn:active { background: #333; }
+
+        /* 体重+运动，一行搞定 */
+        .quick {
+            display: flex; gap: 8px;
+        }
+        .quick-item {
+            flex: 1; display: flex; align-items: center;
+            gap: 4px;
+        }
+        .quick-item label {
+            font-size: 14px; color: #666; white-space: nowrap;
+        }
+        .quick-item input {
+            width: 55px; padding: 8px 6px;
+            border: 1px solid #ccc; font-size: 15px; text-align: center;
+            font-family: inherit;
+        }
+        .quick-item input:focus { outline: none; border-color: #000; }
+        .quick-item .dw { font-size: 12px; color: #999; }
+        .quick-item .btn-s {
+            padding: 8px 10px; background: #000; color: #fff;
+            border: none; font-size: 13px; cursor: pointer; font-family: inherit;
+        }
+        .quick-item .btn-s:active { background: #333; }
+
+        /* 今天已有的记录 */
+        .status-bar {
+            padding: 8px 15px; font-size: 12px; color: #999;
+            background: #fafafa; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between;
+        }
+
+        /* ===== 三个页签 ===== */
+        .tabs {
+            display: flex; border-bottom: 1px solid #e0e0e0;
+            position: sticky; top: 50px; z-index: 99; background: #fff;
+        }
+        .tab-btn {
+            flex: 1; padding: 10px 0; text-align: center;
+            font-size: 14px; color: #999; border: none;
+            border-bottom: 2px solid transparent; background: #fff;
+            font-family: inherit; cursor: pointer;
+        }
+        .tab-btn.on { color: #000; border-bottom-color: #000; font-weight: 600; }
+        .page { display: none; }
+        .page.on { display: block; }
+
+        /* ===== 今天页 ===== */
+        .today { padding: 10px 15px; }
+        .it {
+            display: flex; align-items: flex-start;
+            padding: 10px 0; border-bottom: 1px solid #f0f0f0;
+        }
+        .it:last-child { border-bottom: none; }
+        .ck {
+            width: 16px; height: 16px; background: #000; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; margin-right: 8px; flex-shrink: 0; margin-top: 4px;
+        }
+        .it-t { flex: 1; font-size: 16px; line-height: 1.5; }
+        .it-tm { font-size: 12px; color: #bbb; margin-left: 6px; white-space: nowrap; margin-top: 4px; }
+        .it-x { color: #ddd; margin-left: 6px; font-size: 16px; cursor: pointer; }
+        .it-x:active { color: #000; }
+        .empty { color: #bbb; font-size: 14px; text-align: center; padding: 25px 0; line-height: 1.6; }
+        .motivate { text-align: center; padding: 15px; color: #999; font-size: 13px; }
+
+        /* ===== 本周页 ===== */
+        .week { padding: 15px; }
+        .d-blk {
+            background: #fff; border: 1px solid #e0e0e0;
+            margin-bottom: 8px; padding: 10px 12px;
+        }
+        .d-hd {
+            font-size: 13px; font-weight: 600;
+            padding-bottom: 6px; border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 6px; display: flex; justify-content: space-between;
+        }
+        .d-cnt { font-weight: 400; color: #aaa; font-size: 12px; }
+        .d-it { font-size: 14px; color: #333; padding: 3px 0; line-height: 1.5; }
+        .d-it::before { content: '✓ '; color: #000; }
+        .d-meta { font-size: 11px; color: #999; margin-bottom: 4px; }
+        .d-none { color: #ddd; font-size: 13px; }
+        .sum {
+            background: #fff; border: 1px solid #000;
+            padding: 12px; margin-top: 10px;
+        }
+        .sum h3 { font-size: 15px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #000; }
+        .sum p { font-size: 14px; line-height: 1.8; }
+        .sum b { color: #000; }
+
+        /* ===== 本月页 ===== */
+        .month { padding: 15px; }
+        .cal {
+            display: grid; grid-template-columns: repeat(7,1fr);
+            gap: 2px; margin: 10px 0;
+        }
+        .cal-hd { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 2px; }
+        .cal-hd span { text-align: center; font-size: 10px; color: #aaa; }
+        .cal-c {
+            aspect-ratio: 1; background: #f0f0f0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; color: #aaa;
+        }
+        .cal-c.has { background: #000; color: #fff; }
+        .cal-c.now { border: 2px solid #000; }
+
+        /* 提醒 */
+        .rem {
+            padding: 15px; background: #fff; border-top: 1px solid #eee; margin-top: 10px;
+        }
+        .rem h3 { font-size: 14px; margin-bottom: 8px; }
+        .rem-b {
+            padding: 8px 12px; border: 1px solid #000; background: #fff; color: #000;
+            font-size: 13px; cursor: pointer; font-family: inherit; margin-right: 6px; margin-bottom: 6px;
+        }
+        .rem-b.on { background: #000; color: #fff; }
+        .rem-s { font-size: 12px; color: #999; margin-top: 6px; }
+
+        /* 同步 */
+        .sync {
+            padding: 15px; background: #fff; border-top: 1px solid #eee; margin-top: 5px;
+        }
+        .sync h3 { font-size: 14px; margin-bottom: 8px; }
+        .sync-btn {
+            padding: 10px 16px; background: #fff; color: #000;
+            border: 1px solid #000; font-size: 14px; cursor: pointer;
+            font-family: inherit; margin-right: 6px; margin-bottom: 6px;
+        }
+        .sync-btn:active { background: #000; color: #fff; }
+        .sync-hint { font-size: 12px; color: #999; margin-top: 6px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<div class="top">
+    <div class="top-title">成就记录</div>
+    <div class="top-stats">
+        <span>连续<b id="hStr">0</b>天</span>
+        <span>共<b id="hTot">0</b>件</span>
+    </div>
+</div>
+
+<!-- 记录区：打开就看到 -->
+<div class="record">
+    <div class="row">
+        <input type="text" id="inp" placeholder="我做成了……" autofocus onkeypress="if(event.key==='Enter')addI()">
+        <button class="btn" onclick="addI()">记下</button>
+    </div>
+    <div class="quick">
+        <div class="quick-item">
+            <label>体重</label>
+            <input type="number" id="wInp" placeholder="kg" step="0.1" onkeypress="if(event.key==='Enter')svW()">
+            <span class="dw">公斤</span>
+            <button class="btn-s" onclick="svW()">记</button>
+        </div>
+        <div class="quick-item">
+            <label>运动</label>
+            <input type="text" id="eInp" placeholder="走路30分钟" onkeypress="if(event.key==='Enter')svE()">
+            <button class="btn-s" onclick="svE()">记</button>
+        </div>
+    </div>
+</div>
+
+<!-- 今天状态 -->
+<div class="status-bar" id="sBar"></div>
+
+<!-- 三个页签 -->
+<div class="tabs">
+    <button class="tab-btn on" onclick="sw('t',this)">今天</button>
+    <button class="tab-btn" onclick="sw('w',this)">本周</button>
+    <button class="tab-btn" onclick="sw('m',this)">本月</button>
+</div>
+
+<div class="page on" id="pg-t"><div class="today" id="tList"></div><div class="motivate" id="mot"></div></div>
+<div class="page" id="pg-w"><div class="week" id="wView"></div></div>
+<div class="page" id="pg-m"><div class="month" id="mView"></div></div>
+
+<!-- 提醒 -->
+<div class="rem">
+    <h3>⏰ 提醒我记录</h3>
+    <button class="rem-b" onclick="tgR('10:00')">10:00</button>
+    <button class="rem-b" onclick="tgR('15:00')">15:00</button>
+    <button class="rem-b" onclick="tgR('21:00')">21:00</button>
+    <button class="rem-b" onclick="clR()">关闭</button>
+    <div class="rem-s" id="rSt">未设置</div>
+</div>
+
+<!-- 同步 -->
+<div class="sync">
+    <h3>📤 导入/导出</h3>
+    <button class="sync-btn" onclick="expD()">导出数据</button>
+    <button class="sync-btn" onclick="document.getElementById('impF').click()">导入数据</button>
+    <input type="file" id="impF" accept=".json" style="display:none" onchange="impD(event)">
+    <div class="sync-hint">导出：把数据存成文件，发到微信/邮件<br>导入：在电脑上把文件导进来</div>
+</div>
+
+<script>
+const K='coco_v4', RK='coco_rem_v4';
+const gd=()=>{const r=localStorage.getItem(K);return r?JSON.parse(r):{}};
+const sd=d=>localStorage.setItem(K,JSON.stringify(d));
+const gt=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+const gn=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const et=s=>{const v=document.createElement('div');v.textContent=s;return v.innerHTML};
+
+function ensure(){
+    const d=gd(),t=gt();
+    if(!d[t])d[t]={i:[],w:null,e:''};
+    if(!d[t].i)d[t].i=[];
+    if(d[t].w===undefined)d[t].w=null;
+    if(d[t].e===undefined)d[t].e='';
+    return d;
+}
+
+// 记成就
+function addI(){
+    const inp=document.getElementById('inp'),tx=inp.value.trim();
+    if(!tx)return;
+    const d=ensure(),t=gt();
+    d[t].i.push({t:tx,tm:gn(),id:Date.now()});
+    sd(d);inp.value='';inp.focus();ra();
+}
+
+// 删除
+function delI(dt,id){
+    const d=gd();
+    if(d[dt]&&d[dt].i){d[dt].i=d[dt].i.filter(x=>x.id!==id);if(!d[dt].i.length&&!d[dt].w&&!d[dt].e)delete d[dt];sd(d);ra();}
+}
+
+// 记体重
+function svW(){
+    const inp=document.getElementById('wInp'),v=parseFloat(inp.value);
+    if(isNaN(v)||v<=0)return;
+    const d=ensure();d[gt()].w=v;sd(d);inp.value='';ra();
+}
+
+// 记运动
+function svE(){
+    const inp=document.getElementById('eInp'),v=inp.value.trim();
+    if(!v)return;
+    const d=ensure();d[gt()].e=v;sd(d);inp.value='';ra();
+}
+
+// 统计
+function cs(){
+    const d=gd(),ks=Object.keys(d);
+    let ti=0;ks.forEach(k=>{if(d[k].i)ti+=d[k].i.length});
+    let st=0;
+    if(ks.length){
+        let c=new Date(gt());
+        while(true){
+            const ds=c.getFullYear()+'-'+String(c.getMonth()+1).padStart(2,'0')+'-'+String(c.getDate()).padStart(2,'0');
+            if(d[ds]&&d[ds].i&&d[ds].i.length){st++;c.setDate(c.getDate()-1)}else break;
+        }
+    }
+    return{td:ks.filter(k=>d[k].i&&d[k].i.length).length,ti,st};
+}
+
+// 鼓励
+function gm(s){
+    if(!s.ti)return'做成了什么？记下来就看见自己了';
+    if(s.st>=30)return'连续'+s.st+'天！你已经不一样了';
+    if(s.st>=21)return'连续'+s.st+'天，习惯正在养成';
+    if(s.st>=14)return'连续'+s.st+'天，你比大多数人坚持得久';
+    if(s.st>=7)return'连续'+s.st+'天，一周了！';
+    if(s.st>=3)return'连续'+s.st+'天，在走上坡路';
+    return'开始了就是最大的进步';
+}
+
+// 页签
+function sw(p,el){
+    document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById('pg-'+p).classList.add('on');
+    if(p==='w')rw();if(p==='m')rm();
+}
+
+// 渲染今天
+function rt(){
+    const d=gd(),t=gt(),dd=d[t]||{i:[],w:null,e:''},its=dd.i||[];
+    const el=document.getElementById('tList');
+    if(!its.length){
+        el.innerHTML='<div class="empty">还没有记录<br>在上面输入，点"记下"就行</div>';
+    }else{
+        el.innerHTML=its.map(i=>
+            '<div class="it"><div class="ck">✓</div><div class="it-t">'+et(i.t)+'</div><div class="it-tm">'+i.tm+'</div><div class="it-x" onclick="delI(\''+t+'\','+i.id+')">×</div></div>'
+        ).join('');
+    }
+    // 状态栏
+    const sb=document.getElementById('sBar');
+    let sh='';
+    if(dd.w)sh+='<span>体重：'+dd.w+'公斤</span>';
+    if(dd.e)sh+='<span>运动：'+et(dd.e)+'</span>';
+    if(!sh)sh='<span>今天还没记体重和运动</span>';
+    sb.innerHTML=sh;
+}
+
+// 渲染本周
+function rw(){
+    const d=gd(),el=document.getElementById('wView'),now=new Date();
+    const dow=now.getDay()||7;
+    const dn=['日','一','二','三','四','五','六'];
+    let wt=0,wd=0;
+    let h='<div class="sum"><h3>📊 本周总结</h3>';
+    for(let i=1;i<=7;i++){
+        const dt=new Date(now);dt.setDate(dt.getDate()-(dow-i));
+        const ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+        const dd=d[ds]||{i:[],w:null,e:''};
+        const its=dd.i||[];const isT=ds===gt();
+        if(its.length){wt+=its.length;wd++}
+        h+='<div class="d-blk" style="'+(isT?'border-color:#000':'')+'">';
+        h+='<div class="d-hd"><span>周'+dn[dt.getDay()]+(isT?' · 今天':'')+'</span><span class="d-cnt">'+its.length+'件</span></div>';
+        if(dd.w||dd.e){h+='<div class="d-meta">';if(dd.w)h+='体重:'+dd.w+'公斤 ';if(dd.e)h+='运动:'+et(dd.e);h+='</div>';}
+        if(its.length)its.forEach(x=>{h+='<div class="d-it">'+et(x.t)+'</div>'});
+        else h+='<div class="d-none">没有记录</div>';
+        h+='</div>';
+    }
+    h+='<p>本周共 <b>'+wt+'</b> 件，记录了 <b>'+wd+'</b> 天</p></div>';
+    el.innerHTML=h;
+}
+
+// 渲染本月
+function rm(){
+    const d=gd(),el=document.getElementById('mView'),now=new Date();
+    const y=now.getFullYear(),m=now.getMonth(),td=now.getDate();
+    const dim=new Date(y,m+1,0).getDate();
+    const fd=new Date(y,m,1).getDay();
+    let mt=0,md=0;
+    let h='<div class="sum"><h3>📊 '+(m+1)+'月总结</h3>';
+    h+='<div class="cal-hd"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>';
+    h+='<div class="cal">';
+    for(let i=0;i<fd;i++)h+='<div class="cal-c"></div>';
+    for(let j=1;j<=dim;j++){
+        const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(j).padStart(2,'0');
+        const dd=d[ds]||{};const its=dd.i||[];const has=its.length>0;const isT=j===td;
+        if(has){mt+=its.length;md++}
+        h+='<div class="cal-c'+(has?' has':'')+(isT?' now':'')+'">'+j+'</div>';
+    }
+    h+='</div>';
+    h+='<p>本月共 <b>'+mt+'</b> 件，记录了 <b>'+md+'</b> 天</p></div>';
+    
+    // 体重趋势
+    const ws=[];
+    for(let j=1;j<=dim;j++){
+        const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(j).padStart(2,'0');
+        const dd=d[ds]||{};if(dd.w)ws.push({d:j+'日',v:dd.w});
+    }
+    if(ws.length>=2){
+        h+='<div class="sum"><h3>📈 体重变化</h3><p>';
+        ws.forEach((w,i)=>{h+=w.d+'：'+w.v+'公斤';if(i<ws.length-1)h+=' → '});
+        const diff=(ws[ws.length-1].v-ws[0].v).toFixed(1);
+        h+='</p><p>变化：<b>'+(diff>0?'+':'')+diff+'公斤</b></p></div>';
+    }
+    
+    el.innerHTML=h;
+}
+
+// 提醒
+const gR=()=>{const r=localStorage.getItem(RK);return r?JSON.parse(r):[]};
+const sR=r=>localStorage.setItem(RK,JSON.stringify(r));
+function tgR(t){let r=gR();const i=r.indexOf(t);if(i>=0)r.splice(i,1);else r.push(t);sR(r);ur();sr();}
+function clR(){sR([]);ur();}
+function ur(){
+    const r=gR();
+    document.querySelectorAll('.rem-b').forEach(b=>{
+        const t=b.textContent.trim();if(t!=='关闭')b.classList.toggle('on',r.includes(t));
+    });
+    document.getElementById('rSt').textContent=r.length?'已设置：'+r.join('、'):'未设置';
+}
+function sr(){
+    if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+    setInterval(()=>{
+        const n=new Date(),ct=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+        const r=gR(),last=localStorage.getItem('coco_lr')||'';
+        if(r.includes(ct)&&last!==ct){
+            localStorage.setItem('coco_lr',ct);
+            if('Notification'in window&&Notification.permission==='granted')new Notification('成就记录',{body:'做成了什么？记下来吧！'});
+            else alert('⏰ 做成了什么？记下来吧！');
+        }
+    },60000);
+}
+
+// 全部渲染
+function ra(){
+    const s=cs();
+    document.getElementById('hStr').textContent=s.st;
+    document.getElementById('hTot').textContent=s.ti;
+    document.getElementById('mot').textContent=gm(s);
+    rt();
+}
+
+// 旧数据迁移
+function mig(){
+    const oks=['coco_achievements_v2','coco_v3'];
+    oks.forEach(ok=>{
+        const o=localStorage.getItem(ok);
+        if(o&&!localStorage.getItem(K)){
+            const od=JSON.parse(o),nd={};
+            Object.keys(od).forEach(k=>{
+                const v=od[k];
+                if(Array.isArray(v))nd[k]={i:v,w:null,e:''};
+                else if(v&&typeof v==='object')nd[k]={i:v.items||[],w:v.weight||v.w||null,e:v.exercise||v.e||''};
+            });
+            localStorage.setItem(K,JSON.stringify(nd));
+        }
+    });
+}
+
+mig();ra();ur();sr();
+
+// ===== 导出数据 =====
+function expD(){
+    const data=gd();
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='成就记录_'+gt()+'.json';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ===== 导入数据 =====
+function impD(event){
+    const file=event.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(e){
+        try{
+            const newData=JSON.parse(e.target.result);
+            const curData=gd();
+            // 合并数据：不覆盖已有记录，只补充新的
+            Object.keys(newData).forEach(k=>{
+                if(!curData[k]){
+                    curData[k]=newData[k];
+                }else{
+                    // 合并成就列表（按id去重）
+                    const existIds=new Set((curData[k].i||[]).map(x=>x.id));
+                    (newData[k].i||[]).forEach(item=>{
+                        if(!existIds.has(item.id))(curData[k].i=curData[k].i||[]).push(item);
+                    });
+                    // 补充体重和运动（如果当前没有）
+                    if(!curData[k].w&&newData[k].w)curData[k].w=newData[k].w;
+                    if(!curData[k].e&&newData[k].e)curData[k].e=newData[k].e;
+                }
+            });
+            sd(curData);
+            ra();
+            alert('导入成功！');
+        }catch(err){
+            alert('文件格式不对，请选择之前导出的文件');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value='';
+}
+</script>
+</body>
+</html>
